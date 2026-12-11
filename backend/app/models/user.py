@@ -34,6 +34,9 @@ class User(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=func.now(), onupdate=func.now(), nullable=False
     )
+    password_changed_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     donor: Mapped[Optional["Donor"]] = relationship(
         "Donor", back_populates="user", uselist=False, cascade="all, delete-orphan"

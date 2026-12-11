@@ -99,7 +99,7 @@ export function LocationPanel({ requestId, latitude, longitude }: LocationPanelP
           {/* Nearby Hospitals */}
           <div className="rounded-lg border p-4 space-y-3">
             <h3 className="text-sm font-semibold flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-blue-500" />
+              <Building2 className="h-4 w-4 text-blue-500 dark:text-blue-300" />
               Nearby Hospitals ({data.hospitals?.length || 0})
             </h3>
             {data.hospitals && data.hospitals.length > 0 ? (
@@ -121,7 +121,7 @@ export function LocationPanel({ requestId, latitude, longitude }: LocationPanelP
           {/* Nearby Donors */}
           <div className="rounded-lg border p-4 space-y-3 md:col-span-2">
             <h3 className="text-sm font-semibold flex items-center gap-2">
-              <User className="h-4 w-4 text-green-500" />
+              <User className="h-4 w-4 text-green-500 dark:text-green-300" />
               Available Donors in Radius ({data.donors?.length || 0})
             </h3>
             {data.donors && data.donors.length > 0 ? (

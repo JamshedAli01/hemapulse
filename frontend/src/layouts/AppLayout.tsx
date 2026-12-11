@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { notificationService } from '../services/notificationService';
+import ThemeToggle from '../components/shared/ThemeToggle';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -112,6 +113,7 @@ export default function AppLayout() {
                   <span className="text-xs text-muted-foreground mt-1">{user.role}</span>
                 </div>
               )}
+              <ThemeToggle />
               <NavLink
                 to="/profile"
                 className={({ isActive }) => cn(
@@ -133,6 +135,7 @@ export default function AppLayout() {
 
             {/* Mobile menu button */}
             <div className="flex items-center md:hidden">
+              <ThemeToggle />
               <button
                 type="button"
                 className="inline-flex items-center justify-center p-2 rounded-md text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"

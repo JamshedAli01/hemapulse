@@ -38,13 +38,13 @@ function roleDescription(role: UserRole): string {
 function roleBadgeClass(role: UserRole): string {
   switch (role) {
     case UserRole.ADMIN:
-      return 'bg-purple-100 text-purple-800';
+      return 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-200';
     case UserRole.DONOR:
-      return 'bg-green-100 text-green-800';
+      return 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200';
     case UserRole.REQUESTER:
-      return 'bg-blue-100 text-blue-800';
+      return 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200';
     case UserRole.HOSPITAL:
-      return 'bg-yellow-100 text-yellow-800';
+      return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200';
     default:
       return 'bg-muted text-muted-foreground';
   }

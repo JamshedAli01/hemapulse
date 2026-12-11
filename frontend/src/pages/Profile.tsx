@@ -4,15 +4,17 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '../co
 import { Button } from '../components/ui/Button';
 import { Alert, AlertDescription } from '../components/ui/Alert';
 import { Input } from '../components/ui/Input';
-import { User, Mail, Phone, Shield, MapPin, Search } from 'lucide-react';
+import { User, Mail, Phone, Shield, MapPin, Search, Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import { donorService } from '../services/donorService';
 import { hospitalService } from '../services/hospitalService';
 import { handleApiError } from '../services/apiClient';
 import { DonorProfile } from '../types/donor';
 import { LocationResult } from '../types/hospital';
+import { authService } from '../services/authService';
+import { Label } from '../components/ui/Label';
 
 export default function Profile() {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshSession } = useAuth();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [donorProfile, setDonorProfile] = useState<DonorProfile | null>(null);
   const [donorError, setDonorError] = useState('');
@@ -24,6 +26,15 @@ export default function Profile() {
   const [locationSaving, setLocationSaving] = useState(false);
   const [locationError, setLocationError] = useState('');
   const [locationSuccess, setLocationSuccess] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+  const [passwordSaving, setPasswordSaving] = useState(false);
 
   const loadDonorProfile = useCallback(async () => {
     if (user?.role !== 'DONOR') return;
@@ -89,6 +100,43 @@ export default function Profile() {
     }
   };
 
+  const changePassword = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess('');
+
+    if (newPassword.length < 12) {
+      setPasswordError('Your new password must be at least 12 characters long.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('The new password and confirmation do not match.');
+      return;
+    }
+
+    setPasswordSaving(true);
+    try {
+      const response = await authService.changePassword({
+        current_password: currentPassword,
+        new_password: newPassword,
+      });
+      localStorage.setItem('hemapulse_token', response.access_token);
+      await refreshSession();
+      if (localStorage.getItem('hemapulse_token') !== response.access_token) {
+        setPasswordError('Password changed, but your session could not be restored. Please sign in again.');
+        return;
+      }
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPasswordSuccess('Password changed. Other active sessions have been signed out.');
+    } catch (err) {
+      setPasswordError(handleApiError(err));
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
+
   if (!user) return null;
 
   const roleLabel: Record<string, string> = {
@@ -127,6 +175,55 @@ export default function Profile() {
           <Alert variant="default">
             Profile editing is managed by your administrator. Contact support to update your information.
           </Alert>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <LockKeyhole className="h-5 w-5 text-primary" />
+            Change Password
+          </CardTitle>
+          <CardDescription>Choose a password with at least 12 characters. Other active sessions will be signed out.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={changePassword} className="space-y-4">
+            {passwordError && <Alert variant="destructive"><AlertDescription>{passwordError}</AlertDescription></Alert>}
+            {passwordSuccess && <Alert variant="success"><AlertDescription>{passwordSuccess}</AlertDescription></Alert>}
+            <PasswordField
+              id="current-password"
+              label="Current password"
+              value={currentPassword}
+              visible={showCurrentPassword}
+              onChange={setCurrentPassword}
+              onToggle={() => setShowCurrentPassword((visible) => !visible)}
+              disabled={passwordSaving}
+              autoComplete="current-password"
+            />
+            <PasswordField
+              id="new-password"
+              label="New password"
+              value={newPassword}
+              visible={showNewPassword}
+              onChange={setNewPassword}
+              onToggle={() => setShowNewPassword((visible) => !visible)}
+              disabled={passwordSaving}
+              autoComplete="new-password"
+            />
+            <PasswordField
+              id="confirm-new-password"
+              label="Confirm new password"
+              value={confirmPassword}
+              visible={showConfirmPassword}
+              onChange={setConfirmPassword}
+              onToggle={() => setShowConfirmPassword((visible) => !visible)}
+              disabled={passwordSaving}
+              autoComplete="new-password"
+            />
+            <Button type="submit" isLoading={passwordSaving} disabled={passwordSaving}>
+              Update Password
+            </Button>
+          </form>
         </CardContent>
       </Card>
 
@@ -218,6 +315,54 @@ export default function Profile() {
           )}
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+function PasswordField({
+  id,
+  label,
+  value,
+  visible,
+  onChange,
+  onToggle,
+  disabled,
+  autoComplete,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  visible: boolean;
+  onChange: (value: string) => void;
+  onToggle: () => void;
+  disabled: boolean;
+  autoComplete: string;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="relative">
+        <Input
+          id={id}
+          type={visible ? 'text' : 'password'}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          autoComplete={autoComplete}
+          disabled={disabled}
+          required
+          className="pr-12"
+        />
+        <button
+          type="button"
+          onClick={onToggle}
+          disabled={disabled}
+          className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+          aria-pressed={visible}
+        >
+          {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+        </button>
+      </div>
     </div>
   );
 }

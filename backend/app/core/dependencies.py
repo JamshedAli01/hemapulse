@@ -1,5 +1,6 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from datetime import timezone
 import jwt
 from sqlalchemy.orm import Session
 from app.core.config import settings
@@ -30,6 +31,17 @@ def get_current_user(
     user = db.query(User).filter(User.id == int(user_id)).first()
     if user is None:
         raise credentials_exception
+    if user.password_changed_at is not None:
+        issued_at_us = payload.get("auth_time_us")
+        password_changed_at_us = int(
+            user.password_changed_at.astimezone(timezone.utc).timestamp() * 1_000_000
+        )
+        if (
+            not isinstance(issued_at_us, int)
+            or isinstance(issued_at_us, bool)
+            or issued_at_us <= password_changed_at_us
+        ):
+            raise credentials_exception
     return user
 
 

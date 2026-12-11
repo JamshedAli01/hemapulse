@@ -258,7 +258,7 @@ export default function RequestDetail() {
               {request.is_requester && request.status !== 'CANCELLED' && request.status !== 'FULFILLED' && (
                 <div className="mt-6 pt-4 border-t border-border flex flex-col gap-2 sm:flex-row sm:items-center">
                   {cancelConfirm && (
-                    <p className="flex items-center gap-1.5 text-sm text-yellow-700">
+                    <p className="flex items-center gap-1.5 text-sm text-yellow-700 dark:text-yellow-300">
                       <AlertTriangle className="h-4 w-4" />
                       Are you sure? This cannot be undone.
                     </p>

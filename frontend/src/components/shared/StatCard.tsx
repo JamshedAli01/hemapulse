@@ -14,8 +14,8 @@ export function StatCard({ title, value, description, icon: Icon, variant = 'def
   const iconVariants = {
     default: 'bg-muted text-muted-foreground',
     primary: 'bg-primary/10 text-primary',
-    success: 'bg-green-100 text-green-700',
-    warning: 'bg-yellow-100 text-yellow-700',
+    success: 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-200',
+    warning: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-200',
   };
 
   const displayValue = value !== null && value !== undefined ? value : '—';

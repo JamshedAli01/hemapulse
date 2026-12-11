@@ -4,33 +4,48 @@
 
 @layer base {
   :root {
-    --background: #f8fafc; /* slate-50 */
-    --foreground: #0f172a; /* slate-900 */
-
+    color-scheme: light;
+    --background: #f5f8fc;
+    --foreground: #142238;
     --surface: #ffffff;
-    --surface-foreground: #0f172a;
-
-    --primary: #dc2626; /* red-600 */
+    --surface-foreground: #142238;
+    --primary: #b4233b;
     --primary-foreground: #ffffff;
-    --primary-hover: #b91c1c; /* red-700 */
-
-    --secondary: #e0f2fe; /* sky-100 */
-    --secondary-foreground: #0369a1; /* sky-700 */
-
-    --destructive: #ef4444; /* red-500 */
+    --primary-hover: #941b30;
+    --secondary: #e7f2f7;
+    --secondary-foreground: #14546a;
+    --destructive: #b4233b;
     --destructive-foreground: #ffffff;
-
-    --muted: #f1f5f9; /* slate-100 */
-    --muted-foreground: #64748b; /* slate-500 */
-
-    --accent: #dbeafe; /* blue-100 */
-    --accent-foreground: #1e40af; /* blue-800 */
-
-    --border: #e2e8f0; /* slate-200 */
-    --input: #cbd5e1; /* slate-300 */
-    --ring: #dc2626; /* primary red */
-
+    --muted: #edf2f7;
+    --muted-foreground: #52647a;
+    --accent: #e2eff5;
+    --accent-foreground: #174b61;
+    --border: #d9e2ec;
+    --input: #bdcbd9;
+    --ring: #176b83;
     --radius: 0.5rem;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --background: #101923;
+    --foreground: #e9f0f7;
+    --surface: #172330;
+    --surface-foreground: #e9f0f7;
+    --primary: #ef7180;
+    --primary-foreground: #241015;
+    --primary-hover: #f58b97;
+    --secondary: #203643;
+    --secondary-foreground: #bce7f1;
+    --destructive: #ef7180;
+    --destructive-foreground: #241015;
+    --muted: #202d3b;
+    --muted-foreground: #b2c0cf;
+    --accent: #263b4b;
+    --accent-foreground: #d2edf4;
+    --border: #304050;
+    --input: #435568;
+    --ring: #72c4d2;
   }
 }
 
@@ -38,8 +53,38 @@
   * {
     @apply border-border;
   }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--background);
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
