@@ -11,7 +11,8 @@ import {
   Building2, 
   Bell, 
   User,
-  LogOut
+  LogOut,
+  ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { notificationService } from '../services/notificationService';
@@ -29,6 +30,9 @@ export default function AppLayout() {
   const [unreadCount, setUnreadCount] = useState<number | null>(null);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const desktopNavigation = user?.role === 'ADMIN'
+    ? [...navigation, { name: 'Super Admin', href: '/admin', icon: ShieldCheck }]
+    : navigation;
 
   const refreshUnreadCount = useCallback(() => {
     if (!user) {
@@ -76,7 +80,7 @@ export default function AppLayout() {
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex space-x-8">
-              {navigation.map((item) => (
+              {desktopNavigation.map((item) => (
                 <NavLink
                   key={item.name}
                   to={item.href}
@@ -156,7 +160,7 @@ export default function AppLayout() {
               </div>
             )}
             <div className="pt-2 pb-3 space-y-1">
-              {navigation.map((item) => (
+              {desktopNavigation.map((item) => (
                 <NavLink
                   key={item.name}
                   to={item.href}

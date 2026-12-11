@@ -10,3 +10,4 @@ from app.models.donor_response import DonorResponse
 from app.models.notification import Notification
 from app.models.donation import Donation
 from app.models.donation_qr_token import DonationQRToken
+from app.models.admin_audit import AdminAuditLog

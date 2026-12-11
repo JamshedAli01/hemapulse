@@ -9,7 +9,12 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     phone: Optional[str] = None
     password: str
-    role: UserRole
+    role: Optional[UserRole] = None
+
+
+class ProfileUpdateRequest(BaseModel):
+    name: Optional[str] = None
+    phone: Optional[str] = None
 
 
 class LoginRequest(BaseModel):

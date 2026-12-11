@@ -3,9 +3,11 @@
 -- HACKATHON DEMO SEED DATA
 -- ============================================================
 --
--- Demo password for all seeded users:
+-- Demo password for ordinary seeded users:
 -- Hackathon@123
 --
+-- DEMO DATA ONLY: seeded accounts and phone numbers are synthetic placeholders.
+-- Hospital labels are for demonstration; do not use this data for real donor coordination.
 -- PostgreSQL + pgcrypto required.
 -- ============================================================
 
@@ -25,9 +27,9 @@ VALUES
         'System Admin',
         'admin@bloodnet.pk',
         '+923001111111',
-        crypt('Hackathon@123', gen_salt('bf', 12)),
+        crypt(md5(gen_random_uuid()::text), gen_salt('bf', 12)),
         'ADMIN',
-        TRUE
+        FALSE
     ),
     (
         'Ahmed Khan',
@@ -439,8 +441,8 @@ SELECT
     h.id,
     u.id,
     'O+',
-    2,
-    2,
+    1,
+    1,
     NOW() - INTERVAL '1 day',
     'O-positive blood request successfully fulfilled.',
     h.latitude,
@@ -993,6 +995,125 @@ AND NOT EXISTS (
       AND n.donor_id = d.id
       AND n.channel = 'EMAIL'
 );
+
+
+
+
+-- ============================================================
+-- 8B. EXTRA DEMO MATCHES AND RESPONSES
+-- ============================================================
+
+-- B+ request -> Hamza accepts. The existing match is now notified.
+INSERT INTO donor_responses
+    (request_id, donor_id, status, reason)
+SELECT
+    br.id,
+    d.id,
+    'ACCEPTED',
+    'I am available and can visit the hospital for this donation.'
+FROM blood_requests br
+JOIN donors d ON d.blood_group = 'B+'
+JOIN users u ON u.id = d.user_id
+WHERE u.email = 'hamza.donor@bloodnet.pk'
+  AND br.description = 'B-positive blood required for patient treatment.'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM donor_responses dr
+      WHERE dr.request_id = br.id
+        AND dr.donor_id = d.id
+  );
+
+INSERT INTO notifications
+    (request_id, donor_id, recipient_user_id, channel, status,
+     title, message, sent_at, external_message_id)
+SELECT
+    br.id,
+    d.id,
+    u.id,
+    'IN_APP',
+    'SENT',
+    'B+ DONOR MATCH',
+    'Your B-positive blood group matches a demo request at Civil Hospital Hyderabad.',
+    NOW() - INTERVAL '10 minutes',
+    'DEMO-INAPP-BPLUS-001'
+FROM blood_requests br
+JOIN donors d ON d.blood_group = 'B+'
+JOIN users u ON u.id = d.user_id
+WHERE u.email = 'hamza.donor@bloodnet.pk'
+  AND br.description = 'B-positive blood required for patient treatment.'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM notifications n
+      WHERE n.request_id = br.id
+        AND n.donor_id = d.id
+        AND n.external_message_id = 'DEMO-INAPP-BPLUS-001'
+  );
+
+UPDATE request_matches rm
+SET is_notified = TRUE
+FROM blood_requests br, donors d, users u
+WHERE rm.request_id = br.id
+  AND rm.donor_id = d.id
+  AND d.user_id = u.id
+  AND u.email = 'hamza.donor@bloodnet.pk'
+  AND br.description = 'B-positive blood required for patient treatment.';
+
+
+-- A- request -> Hassan is notified, but has not responded yet.
+-- No donor_responses row is inserted: this represents a pending response.
+INSERT INTO request_matches
+    (request_id, donor_id, distance_km, compatibility_score,
+     availability_score, urgency_score, total_score, rank,
+     radius_km, batch_number, is_notified)
+SELECT
+    br.id,
+    d.id,
+    0.900,
+    100.000,
+    100.000,
+    90.000,
+    97.000,
+    1,
+    5.000,
+    1,
+    TRUE
+FROM blood_requests br
+JOIN donors d ON d.blood_group = 'A-'
+JOIN users u ON u.id = d.user_id
+WHERE u.email = 'hassan.donor@bloodnet.pk'
+  AND br.description = 'A-negative blood requested for emergency patient.'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM request_matches rm
+      WHERE rm.request_id = br.id
+        AND rm.donor_id = d.id
+  );
+
+INSERT INTO notifications
+    (request_id, donor_id, recipient_user_id, channel, status,
+     title, message, sent_at, external_message_id)
+SELECT
+    br.id,
+    d.id,
+    u.id,
+    'IN_APP',
+    'SENT',
+    'A- BLOOD REQUEST',
+    'A-negative blood is requested at Civil Hospital Hyderabad. Please review this demo request.',
+    NOW() - INTERVAL '5 minutes',
+    'DEMO-INAPP-ANEG-001'
+FROM blood_requests br
+JOIN donors d ON d.blood_group = 'A-'
+JOIN users u ON u.id = d.user_id
+WHERE u.email = 'hassan.donor@bloodnet.pk'
+  AND br.description = 'A-negative blood requested for emergency patient.'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM notifications n
+      WHERE n.request_id = br.id
+        AND n.donor_id = d.id
+        AND n.external_message_id = 'DEMO-INAPP-ANEG-001'
+  );
 
 
 -- ============================================================

@@ -9,7 +9,7 @@ HemaPulse connects blood requesters, donors, hospitals, and administrators throu
 **Try HemaPulse:** [https://hemapulse-app.netlify.app](https://hemapulse-app.netlify.app)
 
 - Frontend: Netlify
-- Backend API: Railway
+- Backend API: Reverhost
 
 ## 💡 Overview
 
@@ -127,8 +127,8 @@ Location handling is actively being refined to improve hospital-coordinate accur
 ### ☁️ Deployment
 
 - Netlify
-- Railway
-- PostgreSQL on Railway
+- Reverhost
+- Neon PostgreSQL
 
 ## 📁 Repository Structure
 
@@ -218,13 +218,59 @@ The backend test suite has previously passed 26 tests. Additional focused verifi
 
 ## ☁️ Deployment
 
+### Frontend — Netlify
+
+The React + TypeScript frontend is deployed on Netlify:
+[https://hemapulse-app.netlify.app](https://hemapulse-app.netlify.app).
+It communicates with the FastAPI backend using the `VITE_API_BASE_URL`
+frontend environment variable.
+
+### Backend — Reverhost
+
+The FastAPI backend is deployed on Reverhost:
+[https://hemapulse-backend-844cbdaf.easyhost.fun](https://hemapulse-backend-844cbdaf.easyhost.fun).
+The application entry point is `app.main:app`; it is deployed using Docker
+and Uvicorn. The repository's `backend/Procfile` specifies this Uvicorn command:
+
 ```text
-Frontend → Netlify
-Backend  → Railway
-Database → PostgreSQL on Railway
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
 ```
 
-Live application: [https://hemapulse-app.netlify.app](https://hemapulse-app.netlify.app)
+- Health check: [`/health`](https://hemapulse-backend-844cbdaf.easyhost.fun/health)
+- API documentation: [`/docs`](https://hemapulse-backend-844cbdaf.easyhost.fun/docs)
+
+### Database — Neon PostgreSQL
+
+The PostgreSQL database is hosted on Neon. FastAPI connects to it through
+SQLAlchemy, using the backend `DATABASE_URL` environment variable. Configure
+the connection string in Reverhost; do not put database credentials in this
+README.
+
+### Environment Variables
+
+**Netlify frontend**
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_BASE_URL` | Base URL the frontend uses to make requests to the deployed FastAPI backend. Set it to `https://hemapulse-backend-844cbdaf.easyhost.fun`. |
+
+**Reverhost backend**
+
+| Variable | Purpose |
+| --- | --- |
+| `ENVIRONMENT=production` | Runs the backend in production mode. |
+| `DATABASE_URL` | Neon PostgreSQL connection string used by SQLAlchemy. Configure it in Reverhost without exposing its value. |
+| `JWT_SECRET` | Secret key used to sign and verify JWTs. Configure a strong secret in Reverhost; do not commit or publish it. |
+| `CORS_ORIGINS=https://hemapulse-app.netlify.app` | Allows browser requests from the deployed frontend origin. |
+
+### Deployment Architecture
+
+```mermaid
+flowchart LR
+    Browser[User Browser] --> Frontend[Netlify React Frontend]
+    Frontend -->|VITE_API_BASE_URL| Backend[Reverhost FastAPI Backend<br/>Docker + Uvicorn]
+    Backend -->|SQLAlchemy| Database[(Neon PostgreSQL Database)]
+```
 
 ## 🛡️ Security and Authorization
 

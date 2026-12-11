@@ -8,7 +8,14 @@ from app.db.session import get_db
 from app.core.security import verify_password, get_password_hash, create_access_token
 from app.core.dependencies import get_current_active_user
 from app.models.user import User
-from app.schemas.auth import RegisterRequest, LoginRequest, TokenResponse, UserResponse
+from app.models.enums import UserRole
+from app.schemas.auth import (
+    RegisterRequest,
+    LoginRequest,
+    TokenResponse,
+    UserResponse,
+    ProfileUpdateRequest,
+)
 from app.core.config import settings
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
@@ -16,6 +23,14 @@ router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(request: RegisterRequest, db: Session = Depends(get_db)) -> Any:
+    if request.role in {None, UserRole.DONOR, UserRole.REQUESTER}:
+        public_role = request.role or UserRole.DONOR
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator and hospital roles require authorized provisioning",
+        )
+
     normalized_email = request.email.lower().strip()
 
     existing_user = db.query(User).filter(User.email == normalized_email).first()
@@ -29,7 +44,7 @@ def register(request: RegisterRequest, db: Session = Depends(get_db)) -> Any:
         email=normalized_email,
         phone=request.phone.strip() if request.phone else None,
         password_hash=get_password_hash(request.password),
-        role=request.role,
+        role=public_role,
         is_active=True,
     )
     db.add(user)
@@ -87,4 +102,25 @@ def swagger_login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session 
 
 @router.get("/me", response_model=UserResponse)
 def read_users_me(current_user: User = Depends(get_current_active_user)) -> Any:
+    return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+def update_my_profile(
+    payload: ProfileUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+) -> Any:
+    updates = payload.model_dump(exclude_unset=True)
+    if "name" in updates:
+        name = str(updates["name"]).strip()
+        if not name:
+            raise HTTPException(status_code=422, detail="Name cannot be empty")
+        updates["name"] = name
+    if "phone" in updates and updates["phone"] is not None:
+        updates["phone"] = str(updates["phone"]).strip() or None
+    for field, value in updates.items():
+        setattr(current_user, field, value)
+    db.commit()
+    db.refresh(current_user)
     return current_user

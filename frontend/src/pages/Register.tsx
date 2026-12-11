@@ -126,8 +126,6 @@ export default function Register() {
               >
                 <option value={UserRole.DONOR}>Blood Donor</option>
                 <option value={UserRole.REQUESTER}>Blood Requester</option>
-                <option value={UserRole.HOSPITAL}>Hospital</option>
-                <option value={UserRole.ADMIN}>Administrator</option>
               </Select>
             </div>
           </CardContent>

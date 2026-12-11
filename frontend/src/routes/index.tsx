@@ -21,7 +21,8 @@ import Profile from '../pages/Profile';
 
 // 404 Page
 import NotFound from '../pages/NotFound';
-import { ProtectedRoute } from '../components/shared/ProtectedRoute';
+import { ProtectedRoute, AdminRoute } from '../components/shared/ProtectedRoute';
+import AdminDashboard from '../pages/AdminDashboard';
 
 export default function AppRoutes() {
   return (
@@ -48,6 +49,14 @@ export default function AppRoutes() {
         <Route path="/hospitals" element={<Hospitals />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/profile" element={<Profile />} />
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminDashboard />
+            </AdminRoute>
+          }
+        />
       </Route>
 
       {/* Catch-all 404 */}
